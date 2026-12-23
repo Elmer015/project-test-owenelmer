@@ -76,20 +76,39 @@ function App() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [ScrollTop, setScrollTop] = useState(0)
+  const [scrollTop, setScrollTop] = useState(() => window.scrollY)
+  const [headerVisible, setHeaderVisible] = useState(true)
+  const [headerScrolled, setHeaderScrolled] = useState(() => window.scrollY > 0)
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return undefined
-    }
-
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let animationFrame = null
+    let previousScrollTop = window.scrollY
+
     const updateScrollPosition = () => {
       if (animationFrame !== null) {
         cancelAnimationFrame(animationFrame)
       }
       animationFrame = requestAnimationFrame(() => {
-        setScrollTop(window.ScrollTop)
+        const currentScrollTop = window.scrollY
+        const scrollDifference = currentScrollTop - previousScrollTop
+
+        if (currentScrollTop <= 0) {
+          setHeaderVisible(true)
+          setHeaderScrolled(false)
+        } else {
+          setHeaderScrolled(true)
+          if (scrollDifference > 4 && currentScrollTop > 100) {
+            setHeaderVisible(false)
+          } else if (scrollDifference < -4) {
+            setHeaderVisible(true)
+          }
+        }
+
+        if (!prefersReducedMotion) {
+          setScrollTop(currentScrollTop)
+        }
+        previousScrollTop = currentScrollTop
       })
     }
 
@@ -178,7 +197,9 @@ function App() {
 
   return (
     <>
-      <header className="header">
+      <header
+        className={`header${headerVisible ? '' : ' header-hidden'}${headerScrolled ? ' header-scrolled' : ''}`}
+      >
         <div className="header-inner">
           <a className="header-brand" href="/" aria-label="Suitmedia home">
             Suitmedia
@@ -208,11 +229,11 @@ function App() {
             src="/banner.jpeg"
             alt=""
             aria-hidden="true"
-            style={{ transform: `translate3d(0, ${Math.min(ScrollTop * 0.22, 70)}px, 0) scale(1.12)` }}
+            style={{ transform: `translate3d(0, ${Math.min(scrollTop * 0.22, 70)}px, 0) scale(1.12)` }}
           />
           <div
             className="banner-text"
-            style={{ transform: `translate3d(0, ${Math.min(ScrollTop * -0.12, 0)}px, 0)` }}
+            style={{ transform: `translate3d(0, ${Math.min(scrollTop * -0.12, 0)}px, 0)` }}
           >
             <h1>Ideas</h1>
             <p>Where all our great things begin</p>

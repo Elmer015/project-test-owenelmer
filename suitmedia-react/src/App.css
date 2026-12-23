@@ -5,6 +5,16 @@
   right: 0;
   left: 0;
   background: #ff6900;
+  transition: transform 220ms ease, background-color 220ms ease, backdrop-filter 220ms ease;
+}
+
+.header-hidden {
+  transform: translateY(-100%);
+}
+
+.header-scrolled {
+  background: rgb(255 105 0 / 88%);
+  backdrop-filter: blur(8px);
 }
 
 .header-inner {
@@ -266,6 +276,12 @@
     justify-content: center;
     gap: 6px;
     padding: 10px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header {
+      transition: none;
+    }
   }
 
   .nav {
