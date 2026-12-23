@@ -38,6 +38,8 @@ function PostCard({ post }) {
             className="post-image"
             src={imageUrl}
             alt={post.title}
+            loading="lazy"
+            decoding="async"
             onError={() => setImageFailed(true)}
           />
         ) : (
@@ -66,7 +68,10 @@ function App() {
       ? savedSort
       : '-published_at'
   })
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(() => {
+    const savedPage = Number(localStorage.getItem('page'))
+    return Number.isInteger(savedPage) && savedPage > 0 ? savedPage : 1
+  })
   const [pagination, setPagination] = useState({
     from: null,
     to: null,
@@ -133,6 +138,7 @@ function App() {
     async function getPosts() {
       localStorage.setItem('pageSize', String(pageSize))
       localStorage.setItem('sort', sort)
+      localStorage.setItem('page', String(page))
       setLoading(true)
       setError('')
 
@@ -147,6 +153,11 @@ function App() {
         }
 
         const result = await response.json()
+        const lastPage = Number(result.meta?.last_page)
+        if (Number.isInteger(lastPage) && lastPage > 0 && page > lastPage) {
+          setPage(lastPage)
+          return
+        }
         setPosts(Array.isArray(result.data) ? result.data : [])
         setPagination({
           from: result.meta?.from ?? null,
