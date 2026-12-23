@@ -10,6 +10,12 @@ const navigationItems = [
   { label: 'Contact', href: '/contact' },
 ]
 
+const pageSizeOptions = [10, 20, 50]
+const sortOptions = [
+  { label: 'Newest', value: '-published_at' },
+  { label: 'Oldest', value: 'published_at' },
+]
+
 function formatDate(date) {
   return new Date(date)
     .toLocaleDateString('id-ID', {
@@ -50,6 +56,22 @@ function PostCard({ post }) {
 
 function App() {
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+  const [pageSize, setPageSize] = useState(() => {
+    const savedPageSize = Number(localStorage.getItem('pageSize'))
+    return pageSizeOptions.includes(savedPageSize) ? savedPageSize : 10
+  })
+  const [sort, setSort] = useState(() => {
+    const savedSort = localStorage.getItem('sort')
+    return sortOptions.some((option) => option.value === savedSort)
+      ? savedSort
+      : '-published_at'
+  })
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState({
+    from: null,
+    to: null,
+    total: null,
+  })
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -57,13 +79,18 @@ function App() {
   useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams()
-    params.set('page[number]', '1')
-    params.set('page[size]', '10')
+    params.set('page[number]', String(page))
+    params.set('page[size]', String(pageSize))
     params.append('append[]', 'small_image')
     params.append('append[]', 'medium_image')
-    params.set('sort', '-published_at')
+    params.set('sort', sort)
 
     async function getPosts() {
+      localStorage.setItem('pageSize', String(pageSize))
+      localStorage.setItem('sort', sort)
+      setLoading(true)
+      setError('')
+
       try {
         const response = await fetch(`/api/ideas?${params.toString()}`, {
           headers: { Accept: 'application/json' },
@@ -76,9 +103,15 @@ function App() {
 
         const result = await response.json()
         setPosts(Array.isArray(result.data) ? result.data : [])
+        setPagination({
+          from: result.meta?.from ?? null,
+          to: result.meta?.to ?? null,
+          total: result.meta?.total ?? null,
+        })
       } catch (error) {
         if (!controller.signal.aborted) {
           setError(error instanceof Error ? error.message : 'Unknown error')
+          setPagination({ from: null, to: null, total: null })
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -89,7 +122,7 @@ function App() {
 
     getPosts()
     return () => controller.abort()
-  }, [])
+  }, [page, pageSize, sort])
 
   return (
     <>
@@ -123,6 +156,47 @@ function App() {
             <p>Where all our great things begin</p>
           </div>
         </section>
+        <div className="page-controls">
+          <p className="showing-range">
+            {!loading && !error && pagination.from && pagination.to && pagination.total
+              ? `Showing ${pagination.from} - ${pagination.to} of ${pagination.total}`
+              : 'Showing 0 - 0'}
+          </p>
+          <div className="control-options">
+            <div className="page-size-control">
+              <label htmlFor="page-size">Show per page:</label>
+              <select
+                id="page-size"
+                value={pageSize}
+                onChange={(event) => {
+                  setPage(1)
+                  setPageSize(Number(event.target.value))
+                }}
+              >
+                {pageSizeOptions.map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </div>
+            <div className="sort-control">
+              <label htmlFor="sort-by">Sort by:</label>
+              <select
+                id="sort-by"
+                value={sort}
+                onChange={(event) => {
+                  setPage(1)
+                  setSort(event.target.value)
+                }}
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
         {loading && <p className="post-message">Loading posts...</p>}
         {error && <p className="post-message" role="alert">Failed to load posts: {error}</p>}
         {!loading && !error && (
