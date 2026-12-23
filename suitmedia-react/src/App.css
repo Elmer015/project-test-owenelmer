@@ -55,16 +55,35 @@
   justify-content: center;
   margin-top: 72px;
   overflow: hidden;
-  background: #555;
   clip-path: polygon(0 0, 100% 0, 100% 76%, 0 100%);
   color: #fff;
   text-align: center;
+}
+
+.banner::after {
+  position: absolute;
+  z-index: 0;
+  background: rgb(0 0 0 / 20%);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+}
+
+.banner-image {
+  position: absolute;
+  top: -12%;
+  left: 0;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+  will-change: transform;
 }
 
 .banner-text {
   position: relative;
   z-index: 1;
   margin-top: -28px;
+  will-change: transform;
 }
 
 .banner-text h1 {
@@ -264,6 +283,12 @@
   .banner {
     height: 260px;
     margin-top: 92px;
+  }
+
+  .banner-image {
+    width: 160%;
+    max-width: none;
+    left: -30%;
   }
 
   .banner-text h1 {

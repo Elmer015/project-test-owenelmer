@@ -76,6 +76,31 @@ function App() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [ScrollTop, setScrollTop] = useState(0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined
+    }
+
+    let animationFrame = null
+    const updateScrollPosition = () => {
+      if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame)
+      }
+      animationFrame = requestAnimationFrame(() => {
+        setScrollTop(window.ScrollTop)
+      })
+    }
+
+    window.addEventListener('scroll', updateScrollPosition, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', updateScrollPosition)
+      if (animationFrame !== null) {
+        cancelAnimationFrame(animationFrame)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -178,7 +203,17 @@ function App() {
       </header>
       <main className="min-h-screen bg-white">
         <section className="banner">
-          <div className="banner-text">
+          <img
+            className="banner-image"
+            src="/banner.jpeg"
+            alt=""
+            aria-hidden="true"
+            style={{ transform: `translate3d(0, ${Math.min(ScrollTop * 0.22, 70)}px, 0) scale(1.12)` }}
+          />
+          <div
+            className="banner-text"
+            style={{ transform: `translate3d(0, ${Math.min(ScrollTop * -0.12, 0)}px, 0)` }}
+          >
             <h1>Ideas</h1>
             <p>Where all our great things begin</p>
           </div>
