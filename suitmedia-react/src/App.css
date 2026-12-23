@@ -47,6 +47,37 @@
   color: #fff;
 }
 
+.banner {
+  position: relative;
+  display: flex;
+  height: 320px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 72px;
+  overflow: hidden;
+  background: #555;
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 0 100%);
+  color: #fff;
+  text-align: center;
+}
+
+.banner-text {
+  position: relative;
+  z-index: 1;
+  margin-top: -28px;
+}
+
+.banner-text h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 400;
+}
+
+.banner-text p {
+  margin: 0;
+  font-size: 14px;
+}
+
 @media (max-width: 640px) {
   .header-inner {
     width: calc(100% - 32px);
@@ -68,5 +99,14 @@
   .nav-link {
     flex: 0 0 auto;
     font-size: 13px;
+  }
+
+  .banner {
+    height: 260px;
+    margin-top: 92px;
+  }
+
+  .banner-text h1 {
+    font-size: 34px;
   }
 }

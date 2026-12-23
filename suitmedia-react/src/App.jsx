@@ -37,7 +37,14 @@ function App() {
           </nav>
         </div>
       </header>
-      <main className="min-h-screen bg-white" />
+      <main className="min-h-screen bg-white">
+        <section className="banner">
+          <div className="banner-text">
+            <h1>Ideas</h1>
+            <p>Where all our great things begin</p>
+          </div>
+        </section>
+      </main>
     </>
   )
 }
