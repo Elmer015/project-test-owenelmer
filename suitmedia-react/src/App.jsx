@@ -71,6 +71,7 @@ function App() {
     from: null,
     to: null,
     total: null,
+    lastPage: null,
   })
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -107,11 +108,12 @@ function App() {
           from: result.meta?.from ?? null,
           to: result.meta?.to ?? null,
           total: result.meta?.total ?? null,
+          lastPage: result.meta?.last_page ?? null,
         })
       } catch (error) {
         if (!controller.signal.aborted) {
           setError(error instanceof Error ? error.message : 'Unknown error')
-          setPagination({ from: null, to: null, total: null })
+          setPagination({ from: null, to: null, total: null, lastPage: null })
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -123,6 +125,31 @@ function App() {
     getPosts()
     return () => controller.abort()
   }, [page, pageSize, sort])
+
+  const lastPage = pagination.lastPage || 1
+  const getVisiblePages = () => {
+    if (lastPage <= 5) {
+      return Array.from({ length: lastPage }, (_, index) => index + 1)
+    }
+
+    if (page <= 3) {
+      return [1, 2, 3, 4, 'ellipsis-end', lastPage]
+    }
+
+    if (page >= lastPage - 2) {
+      return [1, 'ellipsis-start', lastPage - 3, lastPage - 2, lastPage - 1, lastPage]
+    }
+
+    return [1, 'ellipsis-start', page - 1, page, page + 1, 'ellipsis-end', lastPage]
+  }
+
+  const goToPage = (nextPage) => {
+    const targetPage = Math.min(Math.max(nextPage, 1), lastPage)
+    if (targetPage !== page) {
+      setPage(targetPage)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
 
   return (
     <>
@@ -203,6 +230,64 @@ function App() {
           <section className="post-grid" aria-label="Ideas posts">
             {posts.map((post) => <PostCard key={post.id} post={post} />)}
           </section>
+        )}
+        {!loading && !error && pagination.total > 0 && (
+          <nav className="pagination" aria-label="Ideas pagination">
+            <button
+              className="pagination-arrow"
+              type="button"
+              aria-label="First page"
+              disabled={page === 1}
+              onClick={() => goToPage(1)}
+            >
+              &#171;
+            </button>
+            <button
+              className="pagination-arrow"
+              type="button"
+              aria-label="Previous page"
+              disabled={page === 1}
+              onClick={() => goToPage(page - 1)}
+            >
+              &#8249;
+            </button>
+            {getVisiblePages().map((pageNumber) =>
+              typeof pageNumber === 'number' ? (
+                <button
+                  key={pageNumber}
+                  className={`pagination-number${pageNumber === page ? ' pagination-active' : ''}`}
+                  type="button"
+                  aria-label={`Page ${pageNumber}`}
+                  aria-current={pageNumber === page ? 'page' : undefined}
+                  onClick={() => goToPage(pageNumber)}
+                >
+                  {pageNumber}
+                </button>
+              ) : (
+                <span key={pageNumber} className="pagination-ellipsis" aria-hidden="true">
+                  ...
+                </span>
+              )
+            )}
+            <button
+              className="pagination-arrow"
+              type="button"
+              aria-label="Next page"
+              disabled={page === lastPage}
+              onClick={() => goToPage(page + 1)}
+            >
+              &#8250;
+            </button>
+            <button
+              className="pagination-arrow"
+              type="button"
+              aria-label="Last page"
+              disabled={page === lastPage}
+              onClick={() => goToPage(lastPage)}
+            >
+              &#187;
+            </button>
+          </nav>
         )}
       </main>
     </>

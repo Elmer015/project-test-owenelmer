@@ -185,6 +185,59 @@
   margin: 24px auto;
 }
 
+.pagination {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px auto 34px;
+}
+
+.pagination button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  color: #ccc;
+  cursor: default;
+}
+
+.pagination .pagination-arrow {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pagination .pagination-number {
+  border-radius: 4px;
+}
+
+.pagination .pagination-active {
+  background: #ff6900;
+  color: #fff;
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  width: 18px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-size: 12px;
+}
+
 @media (max-width: 640px) {
   .header-inner {
     width: calc(100% - 32px);
