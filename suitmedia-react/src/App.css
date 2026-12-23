@@ -27,11 +27,16 @@
 }
 
 .header-brand {
-  color: #fff;
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
+}
+
+.header-logo {
+  display: block;
+  width: 140px;
+  height: 36px;
+  object-fit: contain;
 }
 
 .nav {

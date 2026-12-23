@@ -213,7 +213,7 @@ function App() {
       >
         <div className="header-inner">
           <a className="header-brand" href="/" aria-label="Suitmedia home">
-            Suitmedia
+            <img className="header-logo" src="/suitmedia-logo.png" alt="Suitmedia" />
           </a>
           <nav className="nav" aria-label="Main navigation">
             {navigationItems.map(({ label, href }) => {
